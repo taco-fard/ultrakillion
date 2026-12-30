@@ -1,0 +1,27 @@
+{
+    "C": {
+        "Name": "Chaotic",
+        "Index": 1,
+        "Meaning": "Common answers."
+    },
+    "B": {
+        "Name": "Brutal",
+        "Index": 2,
+        "Meaning": "Uncommon answers."
+    },
+    "A": {
+        "Name": "Anarchic",
+        "Index": 3,
+        "Meaning": "Rare answers."
+    },
+    "S": {
+        "Name": "Supreme",
+        "Index": 4,
+        "Meaning": "Very rare answers."
+    },
+    "P": {
+        "Name": "ULTRAKILL",
+        "Index": 5,
+        "Meaning": "One in an ULTRAKILLION."
+    }
+}

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ULTRAKILLION</title>
+    <link rel="icon" type="image/png" href="assets/images/icon.png">
+    <link rel="stylesheet" href="css/style.css">
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "./js/vendor/three/three.module.js",
+                "three/addons/": "./js/vendor/three/"
+            }
+        }
+    </script>
+
+    <meta name="description" content="A daily ULTRAKILL guessing game. Rarer answers, deeper fall.">
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="ULTRAKILLION">
+    <meta property="og:title" content="ULTRAKILLION: How deep can you fall?">
+    <meta property="og:description"
+        content="A daily ULTRAKILL guessing game. Rarer answers, deeper fall.">
+    <meta property="og:url" content="https://taco-fard.github.io/ultrakillion/">
+    <meta property="og:image" content="https://taco-fard.github.io/ultrakillion/assets/images/icon.png">
+    <meta property="og:image:width" content="512">
+    <meta property="og:image:height" content="512">
+    <meta property="og:image:alt" content="The ULTRAKILLION logo: a white U with a red shape falling into it">
+</head>
+
+<body>
+    <canvas class="scene" id="scene" aria-hidden="true"></canvas>
+    <div class="layer" id="layer"></div>
+
+    <main>
+        <section id="menu-screen" class="screen active">
+            <h1 class="logo">ULTRAKILLION</h1>
+            <h2 class="tagline">Better page coming soon?</h2>
+
+            <div class="menu">
+                <button class="menu-button" id="play-button">PLAY</button>
+            </div>
+            <div class="feedback" id="menu-message" role="status"></div>
+            <div class="menu-links">
+                <button class="text-button open-feedback">REPORT OR SUGGEST A QUESTION</button>
+                <button class="text-button" id="credits-button">CREDITS</button>
+            </div>
+        </section>
+
+        <section id="game-screen" class="screen">
+            <div class="timer" id="timer" role="timer" aria-label="Time left">
+                <div class="timer-label">
+                    <span id="progress"></span>
+                    <span id="timer-text"></span>
+                </div>
+                <div class="timer-bar">
+                    <div class="timer-fill" id="timer-fill"></div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2 class="question" id="question"></h2>
+                <div class="additional-info" id="additional-info"></div>
+                <div class="answer-count" id="answer-count"></div>
+
+                <form id="answer-form">
+                    <input type="text" id="answer-input" class="answer-input" placeholder="ENTER ANSWER..."
+                        aria-labelledby="question" maxlength="100" autocomplete="off" spellcheck="false">
+                    <button type="submit" class="menu-button" id="submit-button">SUBMIT</button>
+                </form>
+
+                <div class="result-panel" id="result-panel" hidden>
+                    <img class="result-image" id="result-image" alt="" hidden>
+                    <div class="rank result-rank" id="result-rank"></div>
+                    <div class="result-name" id="result-name"></div>
+                    <div class="result-points" id="result-points"></div>
+                    <button class="menu-button" id="next-button">NEXT</button>
+                </div>
+
+                <div class="feedback" id="feedback" role="status"></div>
+            </div>
+        </section>
+
+        <section id="results-screen" class="screen">
+            <h1 class="results-title">CHALLENGE COMPLETE</h1>
+            <div class="panel final">
+                <dl class="final-stats">
+                    <div>
+                        <dt>TIME:</dt>
+                        <dd id="final-time"></dd>
+                        <dd class="rank" id="time-rank"></dd>
+                    </div>
+                    <div>
+                        <dt>ANSWERS:</dt>
+                        <dd id="final-answers"></dd>
+                        <dd class="rank" id="answers-rank"></dd>
+                    </div>
+                    <div>
+                        <dt>POINTS:</dt>
+                        <dd id="final-score"></dd>
+                    </div>
+                    <div>
+                        <dt>DEEPEST:</dt>
+                        <dd id="deepest-layer"></dd>
+                    </div>
+                </dl>
+                <div class="final-rank">
+                    <div>FINAL RANK</div>
+                    <div class="rank final-rank-letter" id="final-rank"></div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2 class="panel-title">LEADERBOARD</h2>
+                <ol class="leaderboard" id="leaderboard"></ol>
+                <div class="join" id="join" hidden>
+                    <button class="menu-button" id="join-button"></button>
+                    <button class="text-button" id="logout-button">LOG OUT</button>
+                </div>
+                <div class="feedback" id="leaderboard-message" role="status"></div>
+            </div>
+
+            <div class="panel">
+                <h2 class="panel-title">REVIEW</h2>
+                <ul class="results-list" id="results-list"></ul>
+            </div>
+            <div class="menu-links">
+                <button class="text-button open-feedback">REPORT OR SUGGEST A QUESTION</button>
+            </div>
+            <p class="come-back">New questions every day at 00:00 UTC.</p>
+        </section>
+    </main>
+
+    <dialog class="choice-dialog" id="choice-dialog" aria-labelledby="choice-title">
+        <h2 id="choice-title">WHICH ONE?</h2>
+        <div class="choice-options" id="choice-options"></div>
+        <button class="menu-button" id="choice-cancel">CANCEL</button>
+    </dialog>
+
+    <dialog class="choice-dialog feedback-dialog" id="feedback-dialog" aria-labelledby="feedback-title">
+        <h2 id="feedback-title">REPORT OR SUGGEST</h2>
+
+        <div id="feedback-login">
+            <p>Log in with Discord to report a question or suggest a new one. We save your Discord name and ID with it.
+            </p>
+            <button class="menu-button" id="feedback-login-button">LOG IN WITH DISCORD</button>
+        </div>
+
+        <form id="feedback-form" hidden>
+            <fieldset class="kinds">
+                <legend>What do you want to do?</legend>
+                <label><input type="radio" name="kind" value="report" checked> Report a question</label>
+                <label><input type="radio" name="kind" value="suggestion"> Suggest a question</label>
+            </fieldset>
+
+            <p id="report-empty" hidden>You can report a question once you have played it today.</p>
+
+            <fieldset id="report-fields">
+                <label for="report-question">Question</label>
+                <select class="answer-input" id="report-question"></select>
+                <label for="report-text">What is wrong with it?</label>
+                <textarea class="answer-input" id="report-text" rows="4" required minlength="5" maxlength="1000"
+                    placeholder="An answer is missing..."></textarea>
+            </fieldset>
+
+            <fieldset id="suggest-fields" hidden disabled>
+                <label for="suggest-question">Your question</label>
+                <input type="text" class="answer-input" id="suggest-question" required minlength="10" maxlength="300"
+                    placeholder="Name a..." autocomplete="off">
+                <label for="suggest-answers">Correct answers, as many as you know</label>
+                <textarea class="answer-input" id="suggest-answers" rows="4" required maxlength="1000"></textarea>
+            </fieldset>
+
+            <button type="submit" class="menu-button" id="feedback-send">SEND</button>
+        </form>
+
+        <div class="feedback" id="feedback-message" role="status"></div>
+        <button class="menu-button" id="feedback-close">CLOSE</button>
+    </dialog>
+
+    <dialog class="choice-dialog credits" id="credits-dialog" aria-labelledby="credits-title">
+        <h2 id="credits-title">CREDITS</h2>
+        <p>ULTRAKILLION is an unofficial fan project. It is not affiliated with or endorsed by the people below.</p>
+        <dl>
+            <dt>ULTRAKILL</dt>
+            <dd>Created by Arsi "Hakita" Patala and published by New Blood Interactive. The character models,
+                animations,
+                level screenshots, enemy pictures, names and album covers come from the game and its soundtrack, and
+                belong
+                to their owners. <a href="https://store.steampowered.com/app/1229490/ULTRAKILL/" target="_blank"
+                    rel="noopener">Get the game on Steam</a></dd>
+            <dt>MUSIC</dt>
+            <dd>The soundtrack is by Heaven Pierce Her, with songs by Meganeko, Keygen Church and others.</dd>
+            <dt>ULTRAKILL WIKI</dt>
+            <dd>Some enemy, weapon and level information comes from the
+                <a href="https://ultrakill.wiki.gg/" target="_blank" rel="noopener">ULTRAKILL Wiki</a> and its editors.
+            </dd>
+            <dt>KRILLION</dt>
+            <dd>The idea of the game is based on <a href="https://krillion.io/" target="_blank"
+                    rel="noopener">Krillion</a>.</dd>
+            <dt>TOOLS</dt>
+            <dd>3D graphics by <a href="https://threejs.org/" target="_blank" rel="noopener">Three.js</a>. Font: VCR OSD
+                Mono by MrManet.</dd>
+        </dl>
+        <form method="dialog">
+            <button class="menu-button">CLOSE</button>
+        </form>
+    </dialog>
+
+    <script type="module" src="js/app.js"></script>
+</body>
+
+</html>
