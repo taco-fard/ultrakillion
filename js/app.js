@@ -69,7 +69,7 @@ function getDepth() {
     return game.maxScore ? game.score / game.maxScore : 0;
 }
 
-const ranks = await fetch("configs/ranks.json").then((response) => response.json());
+const ranks = await fetch("configs/ranks.json", { cache: "no-cache" }).then((response) => response.json());
 
 function showScreen(screen) {
     for (const other of screens) {
@@ -141,7 +141,7 @@ function showQuestion() {
     runTimer(game.deadline ?? Date.now() + SECONDS_PER_QUESTION * 1000);
 }
 
-function showResultPanel({ name, image, rank, points }, failReason = "OUT OF GUESSES") {
+function showResultPanel({ name, image, rank, points, picks }, failReason = "OUT OF GUESSES") {
     if (rank) {
         scene?.fallTo(getDepth());
     } else {
@@ -151,6 +151,7 @@ function showResultPanel({ name, image, rank, points }, failReason = "OUT OF GUE
     showRank($("result-rank"), rank);
     $("result-name").textContent = name ?? failReason;
     $("result-points").textContent = `+${points}`;
+    $("result-picks").textContent = describePicks(picks);
 
     resultImage.hidden = true;
     if (image) {
@@ -171,6 +172,26 @@ function showResultPanel({ name, image, rank, points }, failReason = "OUT OF GUE
 function describeCount({ answerCount }) {
     if (!answerCount) return "";
     return answerCount === 1 ? "1 POSSIBLE ANSWER" : `${answerCount} POSSIBLE ANSWERS`;
+}
+
+function describePicks(picks) {
+    if (!picks?.total) return "";
+    if (picks.total === 1) return "FIRST CORRECT ANSWER TO THIS QUESTION";
+    if (picks.same === 1) return "NOBODY ELSE HAS SAID THIS";
+    return `${Math.max(1, Math.round(picks.same / picks.total * 100))}% OF CORRECT ANSWERS WERE THIS`;
+}
+
+function showStreak(streak, hasJoined) {
+    const element = $("streak");
+    element.hidden = !streak;
+    if (!streak) return;
+
+    const { days, next } = streak;
+    const left = next.days - days;
+    $("streak-days").textContent = days ? `${days} DAY STREAK` : "NO STREAK YET";
+    $("streak-next").textContent = days && !hasJoined
+        ? "ADD TODAY'S SCORE TO KEEP IT."
+        : `${left} MORE ${left === 1 ? "DAY" : "DAYS"} FOR +${next.bonus} P`;
 }
 
 function gradeFrom(value, limits) {
@@ -213,7 +234,7 @@ function showResults() {
             createElement("div", "results-answer", result.name ?? "NO ANSWER"),
             rank,
             createElement("div", "results-points", `+${result.points}`),
-            createElement("div", "results-count", describeCount(result))
+            createElement("div", "results-count", [describeCount(result), describePicks(result.picks)].filter(Boolean).join(". "))
         );
         return row;
     }));
@@ -224,6 +245,7 @@ function showResults() {
 }
 
 let user = null;
+let streak = null;
 let leaderboardReady = null;
 
 async function updateLeaderboard(join = false) {
@@ -234,6 +256,7 @@ async function updateLeaderboard(join = false) {
     try {
         const board = await game.getLeaderboard(join);
         user = board.user;
+        streak = board.streak;
 
         $("leaderboard").replaceChildren(...board.leaderboard.map((row) => {
             const item = document.createElement("li");
@@ -247,9 +270,12 @@ async function updateLeaderboard(join = false) {
         }));
 
         const hasJoined = board.leaderboard.some((row) => row.you);
-        $("earned").textContent = hasJoined ? `+${game.score} P EARNED` : `ADD YOUR SCORE TO EARN ${game.score} P`;
+        const bonus = streak?.bonus ? `, +${streak.bonus} P STREAK BONUS` : "";
+        showStreak(streak, hasJoined);
+        $("earned").textContent = hasJoined ? `+${game.score} P EARNED${bonus}` : `ADD YOUR SCORE TO EARN ${game.score} P`;
         $("join").hidden = false;
         $("join-button").hidden = hasJoined;
+        $("join-terms").hidden = hasJoined || Boolean(user);
         $("join-label").textContent = user ? `ADD SCORE AS ${user}` : "LOG IN WITH DISCORD TO ADD YOUR SCORE";
         $("logout-button").hidden = !user;
         message.textContent = board.leaderboard.length ? "" : "NO SCORES YET. BE THE FIRST.";
@@ -421,6 +447,7 @@ createShare(async () => {
     return {
         date: game.date,
         name: user,
+        streak: user ? streak?.days ?? 0 : 0,
         layer: getLayer(),
         rank: getFinalRank(),
         score: game.score,

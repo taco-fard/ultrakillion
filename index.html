@@ -6,12 +6,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ULTRAKILLION</title>
     <link rel="icon" type="image/png" href="assets/images/icon.png">
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/style.css?v=e5553790">
     <script type="importmap">
         {
             "imports": {
                 "three": "./js/vendor/three/three.module.js",
-                "three/addons/": "./js/vendor/three/"
+                "three/addons/": "./js/vendor/three/",
+                "./js/avatar.js": "./js/avatar.js?v=0f9147bc",
+                "./js/config.js": "./js/config.js?v=7a39e896",
+                "./js/feedback.js": "./js/feedback.js?v=bbcb2f98",
+                "./js/game.js": "./js/game.js?v=26a7f7a6",
+                "./js/models.js": "./js/models.js?v=694b9ee4",
+                "./js/paint.js": "./js/paint.js?v=112a6b56",
+                "./js/previews.js": "./js/previews.js?v=b074c5f9",
+                "./js/privacy.js": "./js/privacy.js?v=50eba88a",
+                "./js/scene.js": "./js/scene.js?v=a5f2b217",
+                "./js/share.js": "./js/share.js?v=98f6785f",
+                "./js/shop.js": "./js/shop.js?v=104ae277",
+                "./js/storage.js": "./js/storage.js?v=d6671576"
             }
         }
     </script>
@@ -41,13 +53,14 @@
 
             <div class="menu">
                 <button class="menu-button" id="play-button">PLAY</button>
+                <button class="menu-button open-shop">SHOP</button>
             </div>
             <div class="feedback" id="menu-message" role="status"></div>
             <div class="menu-links">
                 <button class="text-button open-feedback">REPORT OR SUGGEST A QUESTION</button>
-                <button class="text-button open-shop">SHOP</button>
                 <button class="text-button" id="credits-button">CREDITS</button>
                 <button class="text-button" id="privacy-button">PRIVACY</button>
+                <a class="text-button" href="terms/">TERMS</a>
             </div>
         </section>
 
@@ -78,6 +91,7 @@
                     <div class="rank result-rank" id="result-rank"></div>
                     <div class="result-name" id="result-name"></div>
                     <div class="result-points" id="result-points"></div>
+                    <div class="result-picks" id="result-picks"></div>
                     <button class="menu-button" id="next-button">NEXT</button>
                 </div>
 
@@ -123,9 +137,14 @@
                 <ol class="leaderboard" id="leaderboard"></ol>
                 <div class="join" id="join" hidden>
                     <button class="menu-button" id="join-button"><svg class="icon" aria-hidden="true"><use href="#icon-discord"></use></svg><span id="join-label"></span></button>
+                    <p class="terms-note" id="join-terms">By logging in, you agree to the <a href="terms/">Terms</a>.</p>
                     <button class="text-button" id="logout-button">LOG OUT</button>
                 </div>
                 <div class="feedback" id="leaderboard-message" role="status"></div>
+                <div class="streak" id="streak" hidden>
+                    <strong id="streak-days"></strong>
+                    <span id="streak-next"></span>
+                </div>
                 <div class="earned">
                     <span id="earned"></span>
                     <button class="text-button open-shop">OPEN SHOP</button>
@@ -178,6 +197,7 @@
             <p>Log in with Discord to report a question or suggest a new one. We save your Discord name and ID with it.
             </p>
             <button class="menu-button" id="feedback-login-button"><svg class="icon" aria-hidden="true"><use href="#icon-discord"></use></svg>LOG IN WITH DISCORD</button>
+            <p class="terms-note">By logging in, you agree to the <a href="terms/">Terms</a>.</p>
         </div>
 
         <form id="feedback-form" hidden>
@@ -223,6 +243,7 @@
             <p>You are not logged in, so this only deletes answers from this browser. Log in to delete leaderboard
                 scores and reports.</p>
             <button class="menu-button" id="privacy-login-button"><svg class="icon" aria-hidden="true"><use href="#icon-discord"></use></svg>LOG IN WITH DISCORD</button>
+            <p class="terms-note">By logging in, you agree to the <a href="terms/">Terms</a>.</p>
         </div>
         <button class="menu-button" id="privacy-delete">DELETE MY DATA</button>
         <div class="feedback" id="privacy-message" role="status"></div>
@@ -238,6 +259,7 @@
         <div id="shop-guest" hidden>
             <p>Log in and add your score to the leaderboard to earn P.</p>
             <button class="menu-button" id="shop-login-button"><svg class="icon" aria-hidden="true"><use href="#icon-discord"></use></svg>LOG IN WITH DISCORD</button>
+            <p class="terms-note">By logging in, you agree to the <a href="terms/">Terms</a>.</p>
         </div>
         <div class="shop-items" id="shop-items"></div>
         <div class="shop-foot">
@@ -275,7 +297,7 @@
         </form>
     </dialog>
 
-    <script type="module" src="js/app.js"></script>
+    <script type="module" src="js/app.js?v=cc835b0b"></script>
 </body>
 
 </html>

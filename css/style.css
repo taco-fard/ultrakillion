@@ -597,6 +597,10 @@ canvas.choice-image {
 }
 
 
+#play-button + .open-shop {
+    margin-top: 12px;
+}
+
 .menu-links {
     display: flex;
     flex-wrap: wrap;
@@ -831,4 +835,41 @@ canvas.choice-image {
         max-height: 68dvh;
         margin: auto auto 16px;
     }
+}
+
+a.text-button {
+    text-decoration: none;
+}
+
+.terms-note.terms-note {
+    margin: 12px 0;
+    color: var(--dim);
+    font-size: 12px;
+    text-align: center;
+}
+
+.terms-note a {
+    color: white;
+}
+
+.result-picks {
+    margin: 0 0 14px;
+    color: var(--dim);
+    font-size: 14px;
+    text-align: center;
+}
+
+.streak {
+    display: grid;
+    gap: 4px;
+    margin-top: 14px;
+    color: var(--dim);
+    font-size: 14px;
+    text-align: center;
+}
+
+.streak strong {
+    color: #ffd21f;
+    font-size: 20px;
+    font-weight: normal;
 }

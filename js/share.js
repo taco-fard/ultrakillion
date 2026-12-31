@@ -29,7 +29,7 @@ async function drawV1(context) {
     pose.add(v1);
     pose.rotation.y = -0.45;
 
-    const bones = await fetch("configs/share-pose.json").then((response) => response.json());
+    const bones = await fetch("configs/share-pose.json", { cache: "no-cache" }).then((response) => response.json());
     v1.traverse((part) => {
         if (bones[part.name]) part.quaternion.fromArray(bones[part.name]);
     });
@@ -159,7 +159,7 @@ function cutBox(context, x, y, width, height, cut) {
     context.closePath();
 }
 
-async function drawPicture({ date, name, layer, rank, score, maxScore }) {
+async function drawPicture({ date, name, streak, layer, rank, score, maxScore }) {
     const canvas = document.createElement("canvas");
     canvas.width = WIDTH;
     canvas.height = HEIGHT;
@@ -206,6 +206,8 @@ async function drawPicture({ date, name, layer, rank, score, maxScore }) {
     write(context, LAYERS[layer].name.toUpperCase(), 304, 286, 46, "white", 400);
     write(context, "POINTS", 304, 372, 24, "#b5b5b5");
     write(context, `${score} / ${maxScore}`, 304, 402, 46, "white", 400);
+
+    if (streak > 1) write(context, `${streak} DAY STREAK`, 62, 474, 26, "#ffd21f");
 
     const link = document.querySelector('meta[property="og:url"]').content.replace(/^https:\/\/|\/$/g, "");
     write(context, "HOW DEEP CAN YOU FALL?", 62, 512, 28);

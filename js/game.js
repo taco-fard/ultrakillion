@@ -105,7 +105,8 @@ export class Game {
                 name: response.matched,
                 image: response.image,
                 rank: response.rank,
-                points: response.points
+                points: response.points,
+                picks: response.picks
             };
             this.addResult(result);
             return { status: "correct", ...result };
