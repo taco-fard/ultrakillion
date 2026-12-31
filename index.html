@@ -45,7 +45,9 @@
             <div class="feedback" id="menu-message" role="status"></div>
             <div class="menu-links">
                 <button class="text-button open-feedback">REPORT OR SUGGEST A QUESTION</button>
+                <button class="text-button open-shop">SHOP</button>
                 <button class="text-button" id="credits-button">CREDITS</button>
+                <button class="text-button" id="privacy-button">PRIVACY</button>
             </div>
         </section>
 
@@ -112,14 +114,22 @@
                 </div>
             </div>
 
+            <div class="share">
+                <button class="menu-button" id="share-button"><svg class="icon" aria-hidden="true"><use href="#icon-share"></use></svg>SHARE RESULT</button>
+            </div>
+
             <div class="panel">
                 <h2 class="panel-title">LEADERBOARD</h2>
                 <ol class="leaderboard" id="leaderboard"></ol>
                 <div class="join" id="join" hidden>
-                    <button class="menu-button" id="join-button"></button>
+                    <button class="menu-button" id="join-button"><svg class="icon" aria-hidden="true"><use href="#icon-discord"></use></svg><span id="join-label"></span></button>
                     <button class="text-button" id="logout-button">LOG OUT</button>
                 </div>
                 <div class="feedback" id="leaderboard-message" role="status"></div>
+                <div class="earned">
+                    <span id="earned"></span>
+                    <button class="text-button open-shop">OPEN SHOP</button>
+                </div>
             </div>
 
             <div class="panel">
@@ -133,6 +143,28 @@
         </section>
     </main>
 
+    <svg hidden>
+        <symbol id="icon-share" viewBox="0 0 24 24">
+            <path d="M10 9V5l-7 7 7 7v-4.1c5 0 8.5 1.6 11 5.1-1-5-4-10-11-11" />
+        </symbol>
+        <symbol id="icon-discord" viewBox="0 0 24 24">
+            <path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z" />
+        </symbol>
+    </svg>
+
+    <dialog class="choice-dialog share-dialog" id="share-dialog" aria-labelledby="share-title">
+        <h2 id="share-title">SHARE YOUR RESULT</h2>
+        <img class="share-image" id="share-image" alt="Your result for today" hidden>
+        <div class="share-actions" id="share-actions" hidden>
+            <button class="menu-button" id="share-send"><svg class="icon" aria-hidden="true"><use href="#icon-share"></use></svg>SHARE</button>
+            <button class="menu-button" id="share-copy">COPY</button>
+            <button class="menu-button" id="share-save">SAVE</button>
+            <button class="menu-button" id="share-style">STYLE</button>
+        </div>
+        <div class="feedback" id="share-message" role="status"></div>
+        <button class="menu-button" id="share-close">CLOSE</button>
+    </dialog>
+
     <dialog class="choice-dialog" id="choice-dialog" aria-labelledby="choice-title">
         <h2 id="choice-title">WHICH ONE?</h2>
         <div class="choice-options" id="choice-options"></div>
@@ -145,7 +177,7 @@
         <div id="feedback-login">
             <p>Log in with Discord to report a question or suggest a new one. We save your Discord name and ID with it.
             </p>
-            <button class="menu-button" id="feedback-login-button">LOG IN WITH DISCORD</button>
+            <button class="menu-button" id="feedback-login-button"><svg class="icon" aria-hidden="true"><use href="#icon-discord"></use></svg>LOG IN WITH DISCORD</button>
         </div>
 
         <form id="feedback-form" hidden>
@@ -180,6 +212,40 @@
         <button class="menu-button" id="feedback-close">CLOSE</button>
     </dialog>
 
+    <dialog class="choice-dialog credits" id="privacy-dialog" aria-labelledby="privacy-title">
+        <h2 id="privacy-title">PRIVACY</h2>
+        <p>No ads, no trackers, and your data is never sold. Your correct answers are saved under a random ID. If you
+            log in, your Discord ID, name, scores and reports are saved too.</p>
+        <p><a href="privacy/">Read the full privacy policy</a></p>
+        <p id="privacy-player">Deleting removes your scores, answers, reports and logins. Today's score cannot be added
+            again.</p>
+        <div id="privacy-guest">
+            <p>You are not logged in, so this only deletes answers from this browser. Log in to delete leaderboard
+                scores and reports.</p>
+            <button class="menu-button" id="privacy-login-button"><svg class="icon" aria-hidden="true"><use href="#icon-discord"></use></svg>LOG IN WITH DISCORD</button>
+        </div>
+        <button class="menu-button" id="privacy-delete">DELETE MY DATA</button>
+        <div class="feedback" id="privacy-message" role="status"></div>
+        <button class="menu-button" id="privacy-close">CLOSE</button>
+    </dialog>
+
+    <dialog class="choice-dialog shop-dialog" id="shop-dialog" aria-labelledby="shop-title">
+        <div class="shop-head">
+            <h2 id="shop-title">SHOP</h2>
+            <div id="shop-balance"></div>
+        </div>
+        <p id="shop-player" hidden>Each point on the leaderboard earns 1 P.</p>
+        <div id="shop-guest" hidden>
+            <p>Log in and add your score to the leaderboard to earn P.</p>
+            <button class="menu-button" id="shop-login-button"><svg class="icon" aria-hidden="true"><use href="#icon-discord"></use></svg>LOG IN WITH DISCORD</button>
+        </div>
+        <div class="shop-items" id="shop-items"></div>
+        <div class="shop-foot">
+            <div class="feedback" id="shop-message" role="status"></div>
+            <button class="menu-button" id="shop-close">DONE</button>
+        </div>
+    </dialog>
+
     <dialog class="choice-dialog credits" id="credits-dialog" aria-labelledby="credits-title">
         <h2 id="credits-title">CREDITS</h2>
         <p>ULTRAKILLION is an unofficial fan project. It is not affiliated with or endorsed by the people below.</p>
@@ -202,7 +268,7 @@
                     rel="noopener">Krillion</a>.</dd>
             <dt>TOOLS</dt>
             <dd>3D graphics by <a href="https://threejs.org/" target="_blank" rel="noopener">Three.js</a>. Font: VCR OSD
-                Mono by MrManet.</dd>
+                Mono by MrManet. Share icon: Material Icons by Google. Discord logo: Discord Inc.</dd>
         </dl>
         <form method="dialog">
             <button class="menu-button">CLOSE</button>

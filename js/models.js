@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { MODELS } from "./config.js";
+import { makePaintable } from "./paint.js";
 
 const HEIGHT = 2.4;
 const cache = new Map();
@@ -16,7 +17,7 @@ async function readFile(url) {
     return { model: scene, animations };
 }
 
-async function load({ file, animation, show, texture, turn = 0, zoom = 1, lift = 0 }) {
+async function load({ file, animation, show, texture, paintable, turn = 0, zoom = 1, lift = 0 }) {
     const { model, animations } = await readFile(file);
 
     const parts = [];
@@ -38,6 +39,8 @@ async function load({ file, animation, show, texture, turn = 0, zoom = 1, lift =
             if (part.isMesh) part.material = new THREE.MeshStandardMaterial({ map, roughness: 0.8 });
         });
     }
+
+    if (paintable) makePaintable(model);
 
     const mixer = new THREE.AnimationMixer(model);
     const clip = animations.find(({ name }) => name.toLowerCase().includes(animation?.toLowerCase())) ?? animations[0];

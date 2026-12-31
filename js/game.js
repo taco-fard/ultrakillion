@@ -151,6 +151,31 @@ export class Game {
         return request("/auth/logout", { method: "POST", headers: { Authorization: `Bearer ${getSession()}` } });
     }
 
+    getShop() {
+        const session = getSession();
+        return request("/shop", { method: "POST", headers: session ? { Authorization: `Bearer ${session}` } : {} });
+    }
+
+    buy(item) {
+        return request("/shop/buy", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${getSession()}` },
+            body: JSON.stringify({ item })
+        });
+    }
+
+    deleteData() {
+        const headers = { "Content-Type": "application/json" };
+        const session = getSession();
+        if (session) headers.Authorization = `Bearer ${session}`;
+
+        return request("/account/delete", {
+            method: "POST",
+            headers,
+            body: JSON.stringify({ playerId: getPlayer().id })
+        });
+    }
+
     nextQuestion() {
         this.currentQuestion++;
     }

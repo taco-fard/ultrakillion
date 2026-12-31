@@ -1,6 +1,10 @@
 import { API_URL, LAYERS, SECONDS_PER_QUESTION, isLocal } from "./config.js";
+import { getAvatar } from "./avatar.js";
 import { createFeedback } from "./feedback.js";
 import { Game } from "./game.js";
+import { createPrivacy } from "./privacy.js";
+import { createShop } from "./shop.js";
+import { createShare } from "./share.js";
 import { clearProgress, clearSession, createNonce, readLogin } from "./storage.js";
 
 if (isLocal && new URLSearchParams(location.search).has("reset")) {
@@ -47,10 +51,19 @@ import("./scene.js").then(({ createScene }) => {
         $("layer").textContent = `LAYER ${index}: ${name}`;
     });
     scene.jumpTo(getDepth());
+    scene.setAvatar(getAvatar());
 }).catch((error) => {
     console.warn("3D background unavailable", error);
     $("scene").hidden = true;
 });
+
+function getLayer() {
+    return Math.floor(getDepth() * (LAYERS.length - 1));
+}
+
+function getFinalRank() {
+    return gradeFrom(getDepth(), { P: 1, S: 0.8, A: 0.6, B: 0.4, C: 0.2 });
+}
 
 function getDepth() {
     return game.maxScore ? game.score / game.maxScore : 0;
@@ -184,11 +197,11 @@ function showResults() {
     $("final-time").textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
     $("final-answers").textContent = `${game.answered} / ${total}`;
     $("final-score").textContent = `${game.score} / ${game.maxScore}`;
-    $("deepest-layer").textContent = LAYERS[Math.floor(getDepth() * (LAYERS.length - 1))].name;
+    $("deepest-layer").textContent = LAYERS[getLayer()].name;
 
     showGrade($("time-rank"), gradeFrom(secondsLeft / SECONDS_PER_QUESTION, { S: 0.8, A: 0.65, B: 0.5, C: 0.3 }));
     showGrade($("answers-rank"), gradeFrom(game.answered / total, { S: 1, A: 0.8, B: 0.6, C: 0.4 }));
-    showGrade($("final-rank"), gradeFrom(getDepth(), { P: 1, S: 0.8, A: 0.6, B: 0.4, C: 0.2 }));
+    showGrade($("final-rank"), getFinalRank());
 
     $("results-list").replaceChildren(...game.results.map((result) => {
         const row = document.createElement("li");
@@ -233,9 +246,11 @@ async function updateLeaderboard(join = false) {
             return item;
         }));
 
+        const hasJoined = board.leaderboard.some((row) => row.you);
+        $("earned").textContent = hasJoined ? `+${game.score} P EARNED` : `ADD YOUR SCORE TO EARN ${game.score} P`;
         $("join").hidden = false;
-        $("join-button").hidden = board.leaderboard.some((row) => row.you);
-        $("join-button").textContent = user ? `ADD SCORE AS ${user}` : "LOG IN WITH DISCORD TO ADD YOUR SCORE";
+        $("join-button").hidden = hasJoined;
+        $("join-label").textContent = user ? `ADD SCORE AS ${user}` : "LOG IN WITH DISCORD TO ADD YOUR SCORE";
         $("logout-button").hidden = !user;
         message.textContent = board.leaderboard.length ? "" : "NO SCORES YET. BE THE FIRST.";
     } catch (error) {
@@ -388,16 +403,39 @@ $("logout-button").addEventListener("click", async () => {
     updateLeaderboard();
 });
 
+const shop = createShop(game, logIn, () => scene?.setAvatar(getAvatar()));
+
 $("credits-button").addEventListener("click", () => $("credits-dialog").showModal());
 
 $("choice-cancel").addEventListener("click", () => choiceDialog.close());
 
 const feedback = createFeedback(game, logIn);
 
+const privacy = createPrivacy(game, logIn, () => {
+    user = null;
+    if ($("results-screen").classList.contains("active")) updateLeaderboard();
+});
+
+createShare(async () => {
+    await leaderboardReady;
+    return {
+        date: game.date,
+        name: user,
+        layer: getLayer(),
+        rank: getFinalRank(),
+        score: game.score,
+        maxScore: game.maxScore
+    };
+}, shop);
+
 const loginProblem = { cancelled: "LOGIN CANCELLED.", failed: "DISCORD LOGIN FAILED. TRY AGAIN." }[login?.result] ?? "";
 
 if (login?.purpose === "feedback") {
     feedback.open(loginProblem);
+} else if (login?.purpose === "shop") {
+    shop.open({ text: loginProblem });
+} else if (login?.purpose === "privacy") {
+    privacy.open(loginProblem);
 } else if (login) {
     joinOnResults = login.result === "ok";
     await play();

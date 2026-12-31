@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { LAYERS } from "./config.js";
 import { getModel } from "./models.js";
+import { paintBody } from "./paint.js";
 
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -92,6 +93,10 @@ export function createScene(canvas, onLayer) {
 
     const holder = new THREE.Group();
     scene.add(holder);
+
+    const glow = new THREE.PointLight("#ffffff", 0, 6);
+    glow.position.set(0.9, 0.4, -1.6);
+    holder.add(glow);
 
     let player = null;
 
@@ -221,6 +226,11 @@ export function createScene(canvas, onLayer) {
     });
 
     return {
+        setAvatar(avatar) {
+            paintBody(avatar.body);
+            glow.color.set(avatar.glow);
+            glow.intensity = 130;
+        },
         jumpTo(amount) {
             fall = null;
             depth = amount * BOTTOM;

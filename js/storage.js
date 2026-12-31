@@ -3,6 +3,7 @@ const PLAYER_KEY = "ultrakillion-player";
 const SESSION_KEY = "ultrakillion-session";
 const NONCE_KEY = "ultrakillion-login";
 const PURPOSE_KEY = "ultrakillion-login-purpose";
+const AVATAR_KEY = "ultrakillion-avatar";
 
 export function loadProgress() {
     try {
@@ -26,6 +27,22 @@ export function clearProgress() {
         localStorage.removeItem(PLAYER_KEY);
     } catch {
         
+    }
+}
+
+export function loadAvatar() {
+    try {
+        return JSON.parse(localStorage.getItem(AVATAR_KEY));
+    } catch {
+        return null;
+    }
+}
+
+export function saveAvatar(avatar) {
+    try {
+        localStorage.setItem(AVATAR_KEY, JSON.stringify(avatar));
+    } catch (error) {
+        console.warn("Avatar could not be saved", error);
     }
 }
 

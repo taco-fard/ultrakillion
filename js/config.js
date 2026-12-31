@@ -7,7 +7,7 @@ export const API_URL = isLocal ? LOCAL_API : LIVE_API;
 export const MAX_GUESSES = Infinity;
 export const SECONDS_PER_QUESTION = 30;
 export const MODELS = {
-    V1: { file: "assets/models/V1.fbx", animation: "fall" },
+    V1: { file: "assets/models/V1.fbx", animation: "fall", paintable: true },
     V2A: { file: "assets/models/V2A.fbx", animation: "standing", zoom: 1.2 },
     V2B: { file: "assets/models/V2B.fbx", animation: "standing", zoom: 1.2 },
     GabrielA: { file: "assets/models/GabrielA.fbx", animation: "idle", zoom: 1.7 },
