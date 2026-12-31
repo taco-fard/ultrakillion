@@ -1,1 +1,2 @@
+#!/bin/sh
 node tools/version.mjs && git add index.html

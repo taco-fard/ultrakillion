@@ -1,10 +1,12 @@
-import { PARTS, choose, dropLocked, isChosen } from "./avatar.js";
+import { PARTS, choose, dropLocked, getAvatar, isChosen } from "./avatar.js";
 import { clearSession, getSession } from "./storage.js";
 
 const FREE = new Set([
     "body-original", "body-red", "body-white", "glow-red", "glow-white",
-    "border-red", "border-white", "card-plain", "title-none", "title-new-arrival"
+    "border-red", "border-white", "card-plain", "pose-standing", "title-none", "title-new-arrival"
 ]);
+
+const PREVIEW_SIZE = 220;
 
 const $ = (id) => document.getElementById(id);
 
@@ -14,9 +16,39 @@ export function createShop(game, logIn, onChange) {
     let shop = null;
     let asking = null;
     let onClose = null;
+    let drawnFor = "";
+
+    const previews = Object.fromEntries(Object.keys(PARTS.pose.items).map((id) => {
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = PREVIEW_SIZE;
+        canvas.className = "pose-preview";
+        canvas.setAttribute("aria-hidden", "true");
+        return [id, canvas];
+    }));
 
     const priceOf = (id) => shop?.prices[id] ?? 0;
     const isLocked = (id) => priceOf(id) > 0 && !shop.owned.includes(id);
+
+    async function drawPreviews() {
+        const { body, glow } = getAvatar();
+        const look = `${body} ${glow}`;
+        if (look === drawnFor) return;
+        drawnFor = look;
+
+        try {
+            const { drawPoses } = await import("./posing.js");
+            if (look !== drawnFor) return;
+            await drawPoses(Object.keys(previews), { body, glow, size: PREVIEW_SIZE }, (id, picture) => {
+                if (look !== drawnFor) return;
+                const context = previews[id].getContext("2d");
+                context.clearRect(0, 0, PREVIEW_SIZE, PREVIEW_SIZE);
+                context.drawImage(picture, 0, 0);
+            });
+        } catch (error) {
+            console.warn("Could not draw the poses", error);
+            if (look === drawnFor) drawnFor = "";
+        }
+    }
 
     function showItem(part, id, { name, colour, swatch }) {
         const button = document.createElement("button");
@@ -33,6 +65,8 @@ export function createShop(game, logIn, onChange) {
             square.style.background = colour ?? swatch;
             button.append(square);
         }
+
+        if (previews[id]) button.append(previews[id]);
 
         const label = document.createElement("span");
         label.textContent = name;
@@ -69,6 +103,7 @@ export function createShop(game, logIn, onChange) {
         }));
 
         if (focused) $("shop-items").querySelector(`[data-item="${focused}"]`)?.focus();
+        drawPreviews();
     }
 
     function pick(part, id) {

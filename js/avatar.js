@@ -52,6 +52,16 @@ export const PARTS = {
             "card-static": { name: "Static" }
         }
     },
+    pose: {
+        label: "CARD POSE",
+        items: {
+            "pose-standing": { name: "Standing" },
+            "pose-bow": { name: "Bow" },
+            "pose-slide": { name: "Slide" },
+            "pose-landing": { name: "Landing" },
+            "pose-show-off": { name: "Show off" }
+        }
+    },
     title: {
         label: "TITLE ON CARD",
         items: {
@@ -94,6 +104,7 @@ export function getAvatar() {
         glow: item("glow").colour,
         border: item("border").colour,
         pattern: chosen.card,
+        pose: chosen.pose,
         title: chosen.title === "title-none" ? "" : item("title").name
     };
 }

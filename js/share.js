@@ -9,59 +9,15 @@ const RANK_COLOURS = { D: "#0094ff", C: "#4cff00", B: "#ffd800", A: "#ff6a00", S
 const $ = (id) => document.getElementById(id);
 
 async function drawV1(context) {
-    const THREE = await import("three");
-    const { getModel } = await import("./models.js");
-    const { paintBody } = await import("./paint.js");
-    const { clone } = await import("three/addons/utils/SkeletonUtils.js");
-    const model = await getModel("V1");
-    if (!model) return;
-
-    const { body, glow } = getAvatar();
-    paintBody(body);
-
-    const size = 580;
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setPixelRatio(1);
-    renderer.setSize(size, size, false);
-
-    const pose = new THREE.Group();
-    const v1 = clone(model.root);
-    pose.add(v1);
-    pose.rotation.y = -0.45;
-
-    const bones = await fetch("configs/share-pose.json", { cache: "no-cache" }).then((response) => response.json());
-    v1.traverse((part) => {
-        if (bones[part.name]) part.quaternion.fromArray(bones[part.name]);
+    const { drawPoses } = await import("./posing.js");
+    const { body, glow, pose } = getAvatar();
+    await drawPoses([pose], { body, glow, size: 580 }, (id, picture) => {
+        context.save();
+        context.shadowColor = `${glow}b3`;
+        context.shadowBlur = 40;
+        context.drawImage(picture, 610, 25);
+        context.restore();
     });
-
-    pose.updateMatrixWorld(true);
-    const box = new THREE.Box3();
-    v1.traverse((part) => {
-        if (part.isMesh) box.expandByObject(part, true);
-    });
-    const middle = box.getCenter(new THREE.Vector3());
-    const extent = box.getSize(new THREE.Vector3());
-    pose.position.copy(middle).negate();
-
-    const light = new THREE.DirectionalLight("#ffffff", 3);
-    light.position.set(-2, 3, 5);
-    const edge = new THREE.DirectionalLight(glow, 5);
-    edge.position.set(3, 1, -3);
-    const scene = new THREE.Scene();
-    scene.add(pose, light, edge, new THREE.HemisphereLight("#ffffff", "#50303a", 1.8));
-
-    const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 30);
-    camera.position.z = Math.max(extent.x, extent.y) * 0.5 / Math.tan(Math.PI * 35 / 360) * 1.12 + extent.z / 2;
-    renderer.render(scene, camera);
-
-    context.save();
-    context.shadowColor = `${glow}b3`;
-    context.shadowBlur = 40;
-    context.drawImage(renderer.domElement, 610, 25);
-    context.restore();
-
-    renderer.dispose();
-    renderer.forceContextLoss();
 }
 
 function drawPattern(context, pattern, colour) {
